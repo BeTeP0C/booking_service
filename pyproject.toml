@@ -1,0 +1,39 @@
+[project]
+name = "booking-service"
+version = "0.1.0"
+description = "Сервис бронирования"
+readme = "README.md"
+requires-python = ">=3.13,<4.0"
+dependencies = []
+
+[tool.poetry]
+packages = [{ include = "booking_service" }]
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.17.6"
+black = "^26.10.1"
+isort = "^9.0.2"
+mypy = "^2.4.1"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
