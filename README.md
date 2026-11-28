@@ -9,3 +9,46 @@
 poetry install
 poetry run python -m booking_service.main
 ```
+
+## Локальный запуск
+
+Нужны установленные и запущенные Docker и Docker Compose. Окружение состоит из PostgreSQL 16 и Redis 7.
+
+1. Создайте файл с переменными окружения из примера (при необходимости поменяйте пароль и порты):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Поднимите сервисы в фоне:
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. Проверьте, что всё работает: у `postgres` и `redis` должен быть статус `healthy`.
+
+   ```bash
+   docker compose ps
+   docker compose exec postgres psql -U booking -d booking -c "select version();"
+   docker compose exec redis redis-cli ping
+   ```
+
+   Последняя команда должна ответить `PONG`. Подключиться к базе с хоста можно так
+   (пароль — `POSTGRES_PASSWORD` из `.env`):
+
+   ```bash
+   psql -h localhost -p 5432 -U booking -d booking
+   ```
+
+4. Остановите окружение:
+
+   ```bash
+   docker compose down
+   ```
+
+   Данные PostgreSQL хранятся в именованном томе `postgres_data` и переживают `docker compose down`.
+   Чтобы удалить их полностью, используйте `docker compose down -v`.
+
+Если порт 5432 или 6379 уже занят (например, локальным PostgreSQL), поменяйте `POSTGRES_PORT`
+или `REDIS_PORT` в `.env` и используйте новый порт в командах подключения.
