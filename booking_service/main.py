@@ -4,6 +4,7 @@ from litestar import Litestar, get
 from litestar.openapi import OpenAPIConfig
 from litestar.openapi.plugins import SwaggerRenderPlugin
 
+from booking_service.controllers.auth import AuthController
 from booking_service.controllers.property import PropertyController
 from booking_service.controllers.viewing import ViewingController
 from booking_service.di import create_container
@@ -18,7 +19,7 @@ async def health() -> dict[str, str]:
 def create_app() -> Litestar:
     container = create_container()
     app = Litestar(
-        route_handlers=[health, PropertyController, ViewingController],
+        route_handlers=[health, AuthController, PropertyController, ViewingController],
         openapi_config=OpenAPIConfig(
             title="Booking Service API",
             version="0.1.0",

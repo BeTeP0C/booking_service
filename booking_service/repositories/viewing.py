@@ -1,4 +1,5 @@
 import builtins
+from typing import cast
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -12,6 +13,7 @@ from booking_service.schemas.viewing import (
     CreateViewingRequest,
     UpdateViewingRequest,
     ViewingResponse,
+    ViewingStatus,
 )
 
 
@@ -22,7 +24,7 @@ def _to_response(item: Viewing) -> ViewingResponse:
         client_id=item.client_id,
         client_name=item.client.name,
         slot=item.slot,
-        status=item.status,
+        status=cast(ViewingStatus, item.status),
     )
 
 

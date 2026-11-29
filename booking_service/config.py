@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
     db_echo: bool = False
 
+    jwt_secret_key: str
+    jwt_algorithm: str = "HS256"
+    jwt_access_token_ttl_minutes: int = 60
+
     @property
     def database_url(self) -> str:
         return (

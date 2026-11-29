@@ -24,6 +24,12 @@ Swagger UI — на http://127.0.0.1:8000/schema/swagger. Пока данные 
    cp .env.example .env
    ```
 
+   Замените `JWT_SECRET_KEY` в `.env` на случайную строку (ключ подписи JWT-токенов):
+
+   ```bash
+   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+
 2. Поднимите сервисы в фоне:
 
    ```bash

@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from booking_service.config import get_settings
 from booking_service.db.models import Role, User
 
-ROLES = ("owner", "client")
+ROLES = ("broker", "client")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

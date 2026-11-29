@@ -11,6 +11,7 @@ DEFAULT_CONSTRAINT_ERRORS: dict[str, ErrorFactory] = {
     "fk_viewings_property_id_properties": lambda: NotFoundError("Объект не найден"),
     "fk_viewings_client_id_users": lambda: NotFoundError("Клиент не найден"),
     "fk_properties_owner_id_users": lambda: NotFoundError("Владелец не найден"),
+    "ix_users_email": lambda: ConflictError("Пользователь с таким email уже существует"),
 }
 
 

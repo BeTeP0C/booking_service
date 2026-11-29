@@ -2,7 +2,11 @@ from typing import Any
 
 from litestar import Request, Response
 from litestar.exceptions import HTTPException
-from litestar.status_codes import HTTP_404_NOT_FOUND, HTTP_409_CONFLICT
+from litestar.status_codes import (
+    HTTP_401_UNAUTHORIZED,
+    HTTP_404_NOT_FOUND,
+    HTTP_409_CONFLICT,
+)
 
 
 class DomainError(Exception):
@@ -21,6 +25,10 @@ class NotFoundError(DomainError):
 
 class ConflictError(DomainError):
     status_code = HTTP_409_CONFLICT
+
+
+class UnauthorizedError(DomainError):
+    status_code = HTTP_401_UNAUTHORIZED
 
 
 def domain_error_handler(_: Request[Any, Any, Any], exc: DomainError) -> Response[Any]:
