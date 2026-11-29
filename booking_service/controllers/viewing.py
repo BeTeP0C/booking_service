@@ -1,7 +1,9 @@
+from dishka.integrations.litestar import FromDishka, inject
 from litestar import Controller, get, post
 from litestar.exceptions import NotFoundException
 
-from booking_service import storage
+from booking_service.repositories.property import PropertyRepository
+from booking_service.repositories.viewing import ViewingRepository
 from booking_service.schemas.viewing import CreateViewingRequest, ViewingResponse
 
 
@@ -9,14 +11,21 @@ class ViewingController(Controller):
     path = "/viewings"
     tags = ["viewings"]
 
-    @get()
-    async def list_viewings(self) -> list[ViewingResponse]:
-        return list(storage.viewings.values())
+    @get(summary="Список записей на просмотр")
+    @inject
+    async def list_viewings(
+        self, repository: FromDishka[ViewingRepository]
+    ) -> list[ViewingResponse]:
+        return await repository.list_all()
 
-    @post()
-    async def create_viewing(self, data: CreateViewingRequest) -> ViewingResponse:
-        if data.property_id not in storage.properties:
+    @post(summary="Записаться на просмотр", raises=[NotFoundException])
+    @inject
+    async def create_viewing(
+        self,
+        data: CreateViewingRequest,
+        repository: FromDishka[ViewingRepository],
+        properties: FromDishka[PropertyRepository],
+    ) -> ViewingResponse:
+        if await properties.get(data.property_id) is None:
             raise NotFoundException(detail="Объект не найден")
-        viewing = ViewingResponse(id=storage.next_viewing_id(), **data.model_dump())
-        storage.viewings[viewing.id] = viewing
-        return viewing
+        return await repository.add(data)

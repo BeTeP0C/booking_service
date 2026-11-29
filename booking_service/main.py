@@ -1,16 +1,37 @@
 import uvicorn
+from dishka.integrations.litestar import setup_dishka
 from litestar import Litestar, get
+from litestar.openapi import OpenAPIConfig
+from litestar.openapi.plugins import SwaggerRenderPlugin
 
 from booking_service.controllers.property import PropertyController
 from booking_service.controllers.viewing import ViewingController
+from booking_service.di import create_container
 
 
-@get("/health")
+@get("/health", summary="Проверка работоспособности", tags=["service"])
 async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-app = Litestar(route_handlers=[health, PropertyController, ViewingController])
+def create_app() -> Litestar:
+    container = create_container()
+    app = Litestar(
+        route_handlers=[health, PropertyController, ViewingController],
+        openapi_config=OpenAPIConfig(
+            title="Booking Service API",
+            version="0.1.0",
+            description="API сервиса бронирования просмотров объектов недвижимости.",
+            path="/schema",
+            render_plugins=[SwaggerRenderPlugin()],
+        ),
+        on_shutdown=[container.close],
+    )
+    setup_dishka(container=container, app=app)
+    return app
+
+
+app = create_app()
 
 
 def main() -> None:
