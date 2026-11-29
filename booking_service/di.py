@@ -7,7 +7,7 @@ from booking_service.repositories.viewing import ViewingRepository
 
 
 class RepositoryProvider(Provider):
-    scope = Scope.APP
+    scope = Scope.REQUEST
 
     property_repository = provide(PropertyRepository)
     viewing_repository = provide(ViewingRepository)

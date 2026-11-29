@@ -51,6 +51,13 @@ Swagger UI — на http://127.0.0.1:8000/schema/swagger. Пока данные 
    poetry run alembic upgrade head
    ```
 
+   Создайте роли и демо-пользователей: на них ссылаются `owner_id` объектов и
+   `client_id` броней (скрипт можно запускать повторно):
+
+   ```bash
+   poetry run python -m booking_service.cli.seed_users
+   ```
+
    Откатить последнюю миграцию: `poetry run alembic downgrade -1`.
    Новая миграция после изменения моделей:
    `poetry run alembic revision --autogenerate -m "описание"`.

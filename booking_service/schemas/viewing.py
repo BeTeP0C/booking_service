@@ -1,18 +1,26 @@
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, Field
+
+ViewingStatus = Literal["created", "confirmed", "cancelled", "completed"]
 
 
 class CreateViewingRequest(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
     property_id: int = Field(ge=1, description="ID объекта недвижимости")
-    client_name: str = Field(min_length=1, max_length=100, description="Имя клиента")
-    slot: datetime = Field(description="Дата и время просмотра")
+    client_id: int = Field(ge=1, description="ID клиента (пользователя)")
+    slot: AwareDatetime = Field(description="Дата и время просмотра с часовым поясом")
+
+
+class UpdateViewingRequest(BaseModel):
+    slot: AwareDatetime | None = None
+    status: ViewingStatus | None = None
 
 
 class ViewingResponse(BaseModel):
     id: int
     property_id: int
+    client_id: int
     client_name: str
     slot: datetime
+    status: ViewingStatus

@@ -31,4 +31,8 @@ class DatabaseProvider(Provider):
         self, session_maker: async_sessionmaker[AsyncSession]
     ) -> AsyncIterator[AsyncSession]:
         async with session_maker() as session:
-            yield session
+            try:
+                yield session
+            finally:
+                if session.in_transaction():
+                    await session.rollback()

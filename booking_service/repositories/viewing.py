@@ -1,22 +1,80 @@
-from itertools import count
+import builtins
 
-from booking_service.schemas.viewing import CreateViewingRequest, ViewingResponse
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload, selectinload
+
+from booking_service.db.models import Viewing
+from booking_service.exceptions import NotFoundError
+from booking_service.repositories.errors import to_domain_error
+from booking_service.schemas.viewing import (
+    CreateViewingRequest,
+    UpdateViewingRequest,
+    ViewingResponse,
+)
+
+
+def _to_response(item: Viewing) -> ViewingResponse:
+    return ViewingResponse(
+        id=item.id,
+        property_id=item.property_id,
+        client_id=item.client_id,
+        client_name=item.client.name,
+        slot=item.slot,
+        status=item.status,
+    )
 
 
 class ViewingRepository:
-    """Хранилище записей на просмотр. Пока в памяти, позже — Postgres."""
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
 
-    def __init__(self) -> None:
-        self._items: dict[int, ViewingResponse] = {}
-        self._ids = count(1)
-
-    async def list_all(self) -> list[ViewingResponse]:
-        return list(self._items.values())
+    async def list(self) -> builtins.list[ViewingResponse]:
+        query = select(Viewing).options(selectinload(Viewing.client)).order_by(Viewing.id)
+        items = await self._session.scalars(query)
+        return [_to_response(item) for item in items]
 
     async def get(self, viewing_id: int) -> ViewingResponse | None:
-        return self._items.get(viewing_id)
+        item = await self._load(viewing_id)
+        return _to_response(item) if item else None
 
-    async def add(self, data: CreateViewingRequest) -> ViewingResponse:
-        item = ViewingResponse(id=next(self._ids), **data.model_dump())
-        self._items[item.id] = item
-        return item
+    async def create(self, data: CreateViewingRequest) -> ViewingResponse:
+        item = Viewing(**data.model_dump())
+        self._session.add(item)
+        await self._commit()
+        return await self._get_existing(item.id)
+
+    async def update(self, viewing_id: int, data: UpdateViewingRequest) -> ViewingResponse:
+        item = await self._session.get(Viewing, viewing_id)
+        if item is None:
+            raise NotFoundError("Бронь не найдена")
+        for field, value in data.model_dump(exclude_unset=True).items():
+            if value is not None:
+                setattr(item, field, value)
+        await self._commit()
+        return await self._get_existing(viewing_id)
+
+    async def delete(self, viewing_id: int) -> None:
+        item = await self._session.get(Viewing, viewing_id)
+        if item is None:
+            raise NotFoundError("Бронь не найдена")
+        await self._session.delete(item)
+        await self._commit()
+
+    async def _load(self, viewing_id: int) -> Viewing | None:
+        return await self._session.get(
+            Viewing, viewing_id, options=[joinedload(Viewing.client)], populate_existing=True
+        )
+
+    async def _get_existing(self, viewing_id: int) -> ViewingResponse:
+        item = await self._load(viewing_id)
+        assert item is not None
+        return _to_response(item)
+
+    async def _commit(self) -> None:
+        try:
+            await self._session.commit()
+        except IntegrityError as error:
+            await self._session.rollback()
+            raise to_domain_error(error) from error

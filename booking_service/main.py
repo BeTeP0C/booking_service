@@ -7,6 +7,7 @@ from litestar.openapi.plugins import SwaggerRenderPlugin
 from booking_service.controllers.property import PropertyController
 from booking_service.controllers.viewing import ViewingController
 from booking_service.di import create_container
+from booking_service.exceptions import DomainError, domain_error_handler
 
 
 @get("/health", summary="Проверка работоспособности", tags=["service"])
@@ -25,6 +26,7 @@ def create_app() -> Litestar:
             path="/schema",
             render_plugins=[SwaggerRenderPlugin()],
         ),
+        exception_handlers={DomainError: domain_error_handler},
         on_shutdown=[container.close],
     )
     setup_dishka(container=container, app=app)
