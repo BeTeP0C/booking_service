@@ -7,8 +7,12 @@
 
 ```bash
 poetry install
-poetry run python -m booking_service.main
+poetry run litestar --app booking_service.main:app run --reload
 ```
+
+API будет доступен на http://127.0.0.1:8000 (проверка: `curl localhost:8000/health`),
+документация OpenAPI — на http://127.0.0.1:8000/schema. Пока данные хранятся в памяти
+и пропадают при перезапуске.
 
 ## Локальный запуск
 
