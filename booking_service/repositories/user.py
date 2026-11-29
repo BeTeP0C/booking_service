@@ -16,6 +16,9 @@ class UserRepository:
         result: User | None = await self._session.scalar(query)
         return result
 
+    async def get(self, user_id: int) -> User | None:
+        return await self._session.get(User, user_id, options=[joinedload(User.role)])
+
     async def create(self, *, name: str, email: str, password_hash: str, role_name: str) -> User:
         role_id = await self._session.scalar(select(Role.id).where(Role.name == role_name))
         if role_id is None:

@@ -8,7 +8,11 @@ class CreatePropertyRequest(BaseModel):
     city: str = Field(min_length=1, max_length=100, description="Город")
     price: float = Field(gt=0, description="Цена за ночь")
     rooms: int = Field(ge=1, le=50, description="Количество комнат")
-    owner_id: int = Field(ge=1, description="ID владельца (пользователя)")
+    owner_id: int | None = Field(
+        default=None,
+        ge=1,
+        description="ID владельца. Брокеру не нужен (владелец — он сам), admin может указать",
+    )
 
 
 class UpdatePropertyRequest(BaseModel):

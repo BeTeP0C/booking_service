@@ -4,6 +4,7 @@ from litestar import Request, Response
 from litestar.exceptions import HTTPException
 from litestar.status_codes import (
     HTTP_401_UNAUTHORIZED,
+    HTTP_403_FORBIDDEN,
     HTTP_404_NOT_FOUND,
     HTTP_409_CONFLICT,
 )
@@ -28,13 +29,22 @@ class ConflictError(DomainError):
 
 
 class UnauthorizedError(DomainError):
+    """401: не знаем, кто это (нет токена, токен битый или истёк)."""
+
     status_code = HTTP_401_UNAUTHORIZED
+
+
+class ForbiddenError(DomainError):
+    """403: знаем, кто это, но роль или владение не позволяют действие."""
+
+    status_code = HTTP_403_FORBIDDEN
 
 
 def domain_error_handler(_: Request[Any, Any, Any], exc: DomainError) -> Response[Any]:
     return Response(
         content={"status_code": exc.status_code, "detail": exc.detail},
         status_code=exc.status_code,
+        headers={"WWW-Authenticate": "Bearer"} if isinstance(exc, UnauthorizedError) else None,
     )
 
 

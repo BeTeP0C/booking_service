@@ -3,6 +3,7 @@ from dishka.integrations.litestar import setup_dishka
 from litestar import Litestar, get
 from litestar.openapi import OpenAPIConfig
 from litestar.openapi.plugins import SwaggerRenderPlugin
+from litestar.openapi.spec import Components, SecurityScheme
 
 from booking_service.controllers.auth import AuthController
 from booking_service.controllers.property import PropertyController
@@ -26,6 +27,16 @@ def create_app() -> Litestar:
             description="API сервиса бронирования просмотров объектов недвижимости.",
             path="/schema",
             render_plugins=[SwaggerRenderPlugin()],
+            components=Components(
+                security_schemes={
+                    "BearerToken": SecurityScheme(
+                        type="http",
+                        scheme="bearer",
+                        bearer_format="JWT",
+                        description="access_token из POST /auth/login",
+                    )
+                }
+            ),
         ),
         exception_handlers={DomainError: domain_error_handler},
         on_shutdown=[container.close],

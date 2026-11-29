@@ -64,6 +64,13 @@ Swagger UI — на http://127.0.0.1:8000/schema/swagger. Пока данные 
    poetry run python -m booking_service.cli.seed_users
    ```
 
+   Администратора через `POST /auth/register` не создать — для этого есть скрипт
+   (пароль спросит интерактивно):
+
+   ```bash
+   poetry run python -m booking_service.cli.create_admin --email admin@example.com
+   ```
+
    Откатить последнюю миграцию: `poetry run alembic downgrade -1`.
    Новая миграция после изменения моделей:
    `poetry run alembic revision --autogenerate -m "описание"`.

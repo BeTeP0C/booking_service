@@ -1,6 +1,10 @@
-from dishka import AsyncContainer, Provider, Scope, make_async_container, provide
-from dishka.integrations.litestar import LitestarProvider
+from typing import Any
 
+from dishka import AsyncContainer, Provider, Scope, alias, make_async_container, provide
+from dishka.integrations.litestar import LitestarProvider
+from litestar import Request
+
+from booking_service.auth.current_user import CurrentUser, load_current_user
 from booking_service.auth.passwords import PasswordHasher
 from booking_service.auth.tokens import TokenService
 from booking_service.db.provider import DatabaseProvider
@@ -22,6 +26,13 @@ class AuthProvider(Provider):
     password_hasher = provide(PasswordHasher, scope=Scope.APP)
     token_service = provide(TokenService, scope=Scope.APP)
     auth_service = provide(AuthService, scope=Scope.REQUEST)
+    typed_request = alias(source=Request, provides=Request[Any, Any, Any])
+
+    @provide(scope=Scope.REQUEST)
+    async def current_user(
+        self, request: Request[Any, Any, Any], tokens: TokenService, users: UserRepository
+    ) -> CurrentUser:
+        return await load_current_user(request, tokens, users)
 
 
 def create_container() -> AsyncContainer:
