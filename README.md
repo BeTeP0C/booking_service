@@ -45,7 +45,17 @@ Swagger UI — на http://127.0.0.1:8000/schema/swagger. Пока данные 
    psql -h localhost -p 5432 -U booking -d booking
    ```
 
-4. Остановите окружение:
+4. Примените миграции базы данных (строка подключения собирается из `.env`):
+
+   ```bash
+   poetry run alembic upgrade head
+   ```
+
+   Откатить последнюю миграцию: `poetry run alembic downgrade -1`.
+   Новая миграция после изменения моделей:
+   `poetry run alembic revision --autogenerate -m "описание"`.
+
+5. Остановите окружение:
 
    ```bash
    docker compose down
